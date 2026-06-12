@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#1a0533"/>
+<title>Gerador de Rótulos Profissionais</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0d12;--card:#16161e;--border:#2a2a38;--border2:#35354a;
+  --purple:#7c3aed;--purple2:#9f67ff;--purple-bg:rgba(124,58,237,.13);
+  --text:#f0f0f5;--muted:#7a7a99;--subtle:#44445a;
+  --green:#22c55e;--green-bg:rgba(34,197,94,.1);
+  --orange:#f97316;--r:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#180430 0%,#0d0d12 60%);border-bottom:1px solid #2a1550;padding:20px 20px 18px;text-align:center}
+.header-logo{font-size:26px;margin-bottom:6px}
+.header-title{font-size:21px;font-weight:900;letter-spacing:-.4px;background:linear-gradient(90deg,#c084fc,#e879f9,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.header-sub{font-size:12px;color:var(--muted);margin-top:5px}
+
+/* ── NAV TABS ── */
+.nav{display:flex;border-bottom:1px solid var(--border);background:#111118;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:1;min-width:90px;padding:13px 8px;font-size:12px;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:.15s;white-space:nowrap;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-btn .nav-icon{font-size:16px}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-btn.active{color:var(--purple2);border-bottom-color:var(--purple)}
+
+/* ── MAIN ── */
+.page{display:none;max-width:600px;margin:0 auto;padding:22px 16px 50px}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.card-title .ico{font-size:15px}
+
+/* ── FIELDS ── */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;background:#1c1c28;border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:14px;padding:11px 14px;font-family:inherit;outline:none;transition:.15s;-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%237a7a99' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:35px;cursor:pointer}
+textarea{resize:none;line-height:1.5;min-height:68px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1px solid var(--border2);background:#1c1c28;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:.15s;user-select:none;white-space:nowrap}
+.chip:hover{border-color:var(--purple);color:var(--purple2)}
+.chip.on{border-color:rgba(124,58,237,.55);background:var(--purple-bg);color:var(--purple2)}
+
+/* ── GENERATE BTN ── */
+.btn-generate{width:100%;padding:16px;border:none;border-radius:var(--r);cursor:pointer;font-size:15px;font-weight:800;color:#fff;letter-spacing:.02em;background:linear-gradient(135deg,#7c3aed,#a855f7,#db2777);box-shadow:0 6px 30px rgba(124,58,237,.35);transition:.18s;margin-bottom:14px;font-family:inherit}
+.btn-generate:hover{opacity:.9;transform:translateY(-1px)}
+.btn-generate:active{transform:scale(.98)}
+
+/* ── RESULT ── */
+.result-box{display:none;background:#0a0a14;border:1px solid var(--purple);border-radius:var(--r);overflow:hidden}
+.result-box.show{display:block;animation:fadeUp .3s ease}
+.result-top{background:linear-gradient(90deg,#1a0535,#110d22);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.result-top strong{font-size:13px;color:var(--purple2)}
+.result-top span{font-size:11px;color:var(--muted)}
+.result-body{padding:16px 18px}
+.prompt-out{width:100%;background:rgba(0,0,0,.4);border:1px solid #2a2a3a;border-radius:10px;color:#c4b5fd;font-size:12px;font-family:'SF Mono','Fira Code',monospace;padding:14px;line-height:1.7;resize:none;outline:none;height:230px}
+.btn-copy{width:100%;margin-top:11px;padding:13px;border:none;border-radius:10px;background:var(--purple-bg);border:1px solid rgba(124,58,237,.4);color:var(--purple2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-copy:active{transform:scale(.97)}
+.btn-copy.ok{background:var(--green-bg);border-color:rgba(34,197,94,.3);color:#86efac}
+
+/* ── TAMANHO INFO BOX ── */
+.size-info{background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);border-radius:10px;padding:14px;margin-top:12px;font-size:12px;color:#a78bfa;line-height:1.6}
+.size-info strong{color:var(--purple2);display:block;margin-bottom:6px;font-size:13px}
+.size-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(124,58,237,.12)}
+.size-row:last-child{border-bottom:none}
+.size-row span:first-child{color:var(--muted)}
+.size-row span:last-child{color:var(--text);font-weight:600}
+
+/* ── TUTORIAL STEPS ── */
+.step-block{margin-bottom:18px}
+.step-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.step-title{font-size:14px;font-weight:700;color:var(--text)}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6;padding-left:42px;margin-top:-4px}
+.step-img{margin:8px 0 0 42px;background:#1c1c28;border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:12px;font-family:'SF Mono','Fira Code',monospace;color:#a78bfa;line-height:1.5}
+.platform-badge{display:inline-flex;align-items:center;gap:6px;background:#1c1c28;border:1px solid var(--border2);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--text);margin:0 5px 6px 0}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.section-label{font-size:13px;font-weight:700;color:var(--purple2);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.notice{border-radius:10px;padding:13px 15px;font-size:13px;line-height:1.55;margin-bottom:14px}
+.notice-blue{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.notice-orange{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);color:#fdba74}
+.notice-green{background:var(--green-bg);border:1px solid rgba(34,197,94,.2);color:#86efac}
+.tip-list{list-style:none;padding:0}
+.tip-list li{display:flex;gap:8px;font-size:13px;color:var(--muted);line-height:1.55;padding:6px 0;border-bottom:1px solid var(--border)}
+.tip-list li:last-child{border-bottom:none}
+.tip-list li::before{content:'→';color:var(--purple2);flex-shrink:0;font-weight:700}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:18px;font-size:11px;color:#2a2a40}
+
+@media(max-width:420px){
+  .row2,.row3{grid-template-columns:1fr}
+  .header-title{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🏷️</div>
+  <div class="header-title">Gerador de Rótulos Profissionais</div>
+  <div class="header-sub">Preencha os dados e gere o prompt para criar seu rótulo com IA</div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goTab('gerar',this)"><span class="nav-icon">✏️</span>Gerar Prompt</button>
+  <button class="nav-btn" onclick="goTab('tamanhos',this)"><span class="nav-icon">📐</span>Tamanhos</button>
+  <button class="nav-btn" onclick="goTab('chatgpt',this)"><span class="nav-icon">🤖</span>ChatGPT</button>
+  <button class="nav-btn" onclick="goTab('nano',this)"><span class="nav-icon">🍌</span>Nano Banana</button>
+</nav>
+
+<!-- ═══════════ PAGE: GERAR ═══════════ -->
+<div class="page active" id="page-gerar">
+
+  <!-- Produto -->
+  <div class="card">
+    <div class="card-title"><span class="ico">📦</span> Dados do Produto</div>
+    <div class="row2">
+      <div class="field">
+        <label class="lbl">Nome do Produto</label>
+        <input id="nome" placeholder="Ex: Plimor, Klim"/>
+      </div>
+      <div class="field">
+        <label class="lbl">Tipo / Categoria</label>
+        <select id="tipo">
+          <option value="">Selecione...</option>
+          <optgroup label="── Limpeza ──">
+            <option>Detergente</option><option>Amaciante</option><option>Desinfetante</option>
+            <option>Água Sanitária</option><option>Multiuso</option><option>Lava Roupas</option>
+            <option>Sabão Líquido</option><option>Limpa Vidros</option><option>Limpador Perfumado</option>
+          </optgroup>
+          <optgroup label="── Automotivo ──">
+            <option>Shampoo Automotivo</option><option>Lava Autos</option><option>Pretinho</option>
+            <option>Limpa Pneus</option><option>Desengraxante</option><option>Cera Automotiva</option><option>Limpa Rodas</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label class="lbl">Fragrância / Variante</label>
+        <input id="fragrancia" placeholder="Ex: Lavanda, Eucalipto"/>
+      </div>
+      <div class="field">
+        <label class="lbl">Slogan</label>
+        <input id="slogan" placeholder="Ex: Limpa e Perfuma"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Volume e orientação -->
+  <div class="card">
+    <div class="card-title"><span class="ico">📐</span> Embalagem e Tamanho do Rótulo</div>
+    <div class="row2">
+      <div class="field">
+        <label class="lbl">Volume da embalagem</label>
+        <select id="volume" onchange="atualizarDimsAuto()">
+          <option value="">Selecione...</option>
+          <option value="500ml">500 ml</option>
+          <option value="1L">1 Litro</option>
+          <option value="2L">2 Litros</option>
+          <option value="5L">5 Litros</option>
+          <option value="20L">20 Litros</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl">Orientação do Rótulo</label>
+        <select id="orientacao" onchange="atualizarDimsAuto()">
+          <option value="horizontal">Horizontal (paisagem)</option>
+          <option value="vertical">Vertical (retrato)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label class="lbl">Largura (cm)</label>
+        <input id="largura" type="number" placeholder="ex: 14" step="0.5"/>
+      </div>
+      <div class="field">
+        <label class="lbl">Altura (cm)</label>
+        <input id="altura" type="number" placeholder="ex: 8" step="0.5"/>
+      </div>
+    </div>
+    <div id="dims-info" style="font-size:12px;color:var(--muted);margin-top:4px;display:none">
+      📌 <span id="dims-text"></span>
+    </div>
+
+    <div style="margin-top:14px">
+      <label class="lbl">Quantas etiquetas por folha A4?</label>
+      <div class="chips" id="qtd-chips">
+        <span class="chip on" data-v="1" onclick="selChip(this,'qtd-chips')">1 por folha</span>
+        <span class="chip" data-v="2" onclick="selChip(this,'qtd-chips')">2 por folha</span>
+        <span class="chip" data-v="4" onclick="selChip(this,'qtd-chips')">4 por folha</span>
+        <span class="chip" data-v="6" onclick="selChip(this,'qtd-chips')">6 por folha</span>
+        <span class="chip" data-v="8" onclick="selChip(this,'qtd-chips')">8 por folha</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cor -->
+  <div class="card">
+    <div class="card-title"><span class="ico">🎨</span> Cor Principal do Rótulo</div>
+    <div class="chips" id="cores">
+      <span class="chip on" data-v="verde" onclick="selChip(this,'cores')">🟢 Verde</span>
+      <span class="chip" data-v="azul royal" onclick="selChip(this,'cores')">🔵 Azul</span>
+      <span class="chip" data-v="roxo" onclick="selChip(this,'cores')">🟣 Roxo</span>
+      <span class="chip" data-v="vermelho" onclick="selChip(this,'cores')">🔴 Vermelho</span>
+      <span class="chip" data-v="amarelo" onclick="selChip(this,'cores')">🟡 Amarelo</span>
+      <span class="chip" data-v="laranja" onclick="selChip(this,'cores')">🟠 Laranja</span>
+      <span class="chip" data-v="azul turquesa" onclick="selChip(this,'cores')">🩵 Turquesa</span>
+      <span class="chip" data-v="rosa" onclick="selChip(this,'cores')">🩷 Rosa</span>
+      <span class="chip" data-v="preto" onclick="selChip(this,'cores')">⚫ Preto</span>
+      <span class="chip" data-v="branco" onclick="selChip(this,'cores')">⚪ Branco</span>
+    </div>
+  </div>
+
+  <!-- Estilo -->
+  <div class="card">
+    <div class="card-title"><span class="ico">🖼️</span> Estilo do Layout</div>
+    <div class="chips" id="estilos">
+      <span class="chip on" data-v="faixa lateral colorida com nome do produto escrito verticalmente" onclick="selChip(this,'estilos')">Faixa Lateral</span>
+      <span class="chip" data-v="rótulo retangular flat design fundo colorido sólido" onclick="selChip(this,'estilos')">Retangular Flat</span>
+      <span class="chip" data-v="rótulo com formato oval de embalagem com bordas arredondadas" onclick="selChip(this,'estilos')">Oval / Galão</span>
+      <span class="chip" data-v="rótulo premium com gradiente, brilho e elementos metálicos dourados" onclick="selChip(this,'estilos')">Premium</span>
+      <span class="chip" data-v="rótulo clean minimalista fundo branco com destaque de cor" onclick="selChip(this,'estilos')">Minimalista</span>
+    </div>
+  </div>
+
+  <!-- Elementos visuais -->
+  <div class="card">
+    <div class="card-title"><span class="ico">🌿</span> Elementos Visuais (selecione um ou mais)</div>
+    <div class="chips" id="fundos">
+      <span class="chip" data-v="flores e folhas naturais" onclick="togChip(this)">🌸 Flores</span>
+      <span class="chip" data-v="bolhas de sabão translúcidas" onclick="togChip(this)">🫧 Bolhas</span>
+      <span class="chip" data-v="espuma branca abundante" onclick="togChip(this)">🫙 Espuma</span>
+      <span class="chip" data-v="água cristalina respingando" onclick="togChip(this)">💧 Água</span>
+      <span class="chip" data-v="folhas verdes vibrantes" onclick="togChip(this)">🌿 Natureza</span>
+      <span class="chip" data-v="roupas limpas e máquina de lavar" onclick="togChip(this)">👕 Roupas</span>
+      <span class="chip" data-v="carro limpo e brilhante" onclick="togChip(this)">🚗 Carro</span>
+      <span class="chip" data-v="elementos de laboratório e química" onclick="togChip(this)">🧪 Lab</span>
+      <span class="chip" data-v="frutas cítricas limão e laranja" onclick="togChip(this)">🍋 Cítrico</span>
+      <span class="chip" data-v="superfície limpa brilhando" onclick="togChip(this)">✨ Brilho</span>
+    </div>
+  </div>
+
+  <button class="btn-generate" onclick="gerarPrompt()">✨ Gerar Prompt do Rótulo</button>
+
+  <!-- RESULTADO -->
+  <div class="result-box" id="resultado">
+    <div class="result-top">
+      <strong>✅ Prompt gerado com sucesso!</strong>
+      <span>Copie e cole na ferramenta de IA</span>
+    </div>
+    <div class="result-body">
+      <textarea class="prompt-out" id="prompt-out" readonly></textarea>
+      <button class="btn-copy" id="btn-copiar" onclick="copiar()">📋 Copiar Prompt</button>
+      <div class="size-info" id="size-info-box"></div>
+    </div>
+  </div>
+
+</div><!-- /page-gerar -->
+
+
+<!-- ═══════════ PAGE: TAMANHOS ═══════════ -->
+<div class="page" id="page-tamanhos">
+
+  <div class="notice notice-blue">
+    📐 <strong>Tamanhos padrão de rótulos por volume de embalagem.</strong> Use essas dimensões no prompt para que a IA gere a arte no tamanho certo para impressão em A4.
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🧴</span> Produtos de Limpeza</div>
+    <div class="size-row" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between">
+      <span>Volume</span><span>Rótulo Frontal</span><span>Orientação</span><span>Qtd/A4</span>
+    </div>
+    <div class="size-row"><span>500 ml (frasco)</span><span>7 × 12 cm</span><span>Vertical</span><span>4</span></div>
+    <div class="size-row"><span>1 Litro (frasco)</span><span>10 × 14 cm</span><span>Vertical</span><span>2</span></div>
+    <div class="size-row"><span>2 Litros (galão)</span><span>14 × 10 cm</span><span>Horizontal</span><span>2</span></div>
+    <div class="size-row"><span>5 Litros (galão)</span><span>20 × 14 cm</span><span>Horizontal</span><span>1</span></div>
+    <div class="size-row"><span>20 Litros (bombona)</span><span>28 × 20 cm</span><span>Horizontal</span><span>1</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🚗</span> Produtos Automotivos</div>
+    <div class="size-row" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between">
+      <span>Volume</span><span>Rótulo</span><span>Orientação</span><span>Qtd/A4</span>
+    </div>
+    <div class="size-row"><span>500 ml</span><span>6 × 10 cm</span><span>Vertical</span><span>6</span></div>
+    <div class="size-row"><span>1 Litro</span><span>9 × 13 cm</span><span>Vertical</span><span>2</span></div>
+    <div class="size-row"><span>2 Litros</span><span>13 × 9 cm</span><span>Horizontal</span><span>2</span></div>
+    <div class="size-row"><span>5 Litros (galão)</span><span>18 × 13 cm</span><span>Horizontal</span><span>1</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">🖨️</span> Como imprimir em A4</div>
+    <ul class="tip-list">
+      <li>Após gerar a arte com IA, abra no Canva ou Word e insira a imagem.</li>
+      <li>Configure a página em A4 (21 × 29,7 cm) e alinhe as etiquetas lado a lado.</li>
+      <li>Para 4 por folha: use grade 2×2. Para 6: grade 2×3.</li>
+      <li>Defina margem de 3 mm ao redor de cada rótulo para corte.</li>
+      <li>Imprima em papel adesivo brilho 90g para resultado profissional.</li>
+      <li>Use impressora laser para cores mais vivas e resistência à umidade.</li>
+    </ul>
+  </div>
+
+  <div class="notice notice-orange">
+    💡 <strong>Dica:</strong> Peça no prompt que a IA gere a arte <strong>já com fundo branco externo</strong> e as dimensões exatas (ex: "arte de 14 × 10 cm, fundo branco, pronta para impressão"). Isso facilita muito o recorte.
+  </div>
+
+</div><!-- /page-tamanhos -->
+
+
+<!-- ═══════════ PAGE: CHATGPT ═══════════ -->
+<div class="page" id="page-chatgpt">
+
+  <div class="notice notice-blue">
+    🤖 <strong>ChatGPT com DALL-E 3</strong> — siga o passo a passo abaixo para gerar a arte do seu rótulo.
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">📋</span> Passo a Passo Completo</div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">1</div><div class="step-title">Gere o prompt neste app</div></div>
+      <div class="step-desc">Preencha os dados na aba <strong>"Gerar Prompt"</strong>, escolha cor, estilo e elementos visuais e clique em <strong>"Gerar Prompt do Rótulo"</strong>.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">2</div><div class="step-title">Copie o prompt</div></div>
+      <div class="step-desc">Clique no botão <strong>"📋 Copiar Prompt"</strong>. O texto completo será copiado para a área de transferência.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">3</div><div class="step-title">Abra o ChatGPT</div></div>
+      <div class="step-desc">Acesse <strong>chat.openai.com</strong> no navegador. Você precisa de uma conta. O DALL-E 3 está disponível no plano <strong>ChatGPT Plus</strong> ou na versão gratuita com limite diário.</div>
+      <div class="step-img">🌐 chat.openai.com → Login → Nova conversa</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">4</div><div class="step-title">Cole e envie o prompt</div></div>
+      <div class="step-desc">Cole o prompt na caixa de mensagem e pressione <strong>Enter</strong>. O ChatGPT vai identificar que é uma solicitação de imagem e acionar o DALL-E 3 automaticamente.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">5</div><div class="step-title">Analise o resultado</div></div>
+      <div class="step-desc">Verifique se as cores, nome do produto e layout estão corretos. Clique na imagem para ampliar e avaliar os detalhes.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">6</div><div class="step-title">Refine se necessário</div></div>
+      <div class="step-desc">Responda na mesma conversa pedindo ajustes. Exemplos:</div>
+      <div class="step-img">"Deixe o nome do produto maior e mais legível"
+"Mude a cor da faixa lateral para azul"
+"Adicione flores de lavanda no fundo"
+"Gere a mesma arte em formato vertical 7x12 cm"</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">7</div><div class="step-title">Baixe a imagem</div></div>
+      <div class="step-desc">Clique na imagem gerada → ícone de download → salve em PNG. Depois abra no Canva, Photoshop ou Word para organizar a impressão em A4.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">💬</span> Comandos Extras Úteis</div>
+    <div class="step-img">"Gere 4 variações deste rótulo com cores diferentes"
+"Crie a arte em fundo branco, pronta para recorte"
+"Adicione uma caixa de seleção de volume □ 1L □ 2L □ 5L"
+"Use tipografia cursiva no nome da fragrância"
+"Gere versão horizontal 14x10cm e versão vertical 10x14cm"</div>
+  </div>
+
+  <div class="notice notice-green">
+    ✅ <strong>Dica:</strong> O DALL-E 3 é excelente para layouts coloridos e ilustrações. Para textos muito específicos no rótulo, use também o <strong>Ideogram.ai</strong> — ele renderiza texto com muito mais precisão.
+  </div>
+
+</div><!-- /page-chatgpt -->
+
+
+<!-- ═══════════ PAGE: NANO BANANA ═══════════ -->
+<div class="page" id="page-nano">
+
+  <div class="notice notice-orange">
+    🍌 <strong>Nano Banana</strong> — plataforma brasileira de geração de imagens com IA. Siga o passo a passo abaixo.
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">📋</span> Passo a Passo Completo</div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">1</div><div class="step-title">Gere o prompt neste app</div></div>
+      <div class="step-desc">Preencha os dados na aba <strong>"Gerar Prompt"</strong> e clique em <strong>"Gerar Prompt do Rótulo"</strong>. Copie o prompt gerado.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">2</div><div class="step-title">Acesse o Nano Banana</div></div>
+      <div class="step-desc">Abra <strong>nanobanana.com.br</strong> no navegador. Crie uma conta se ainda não tiver.</div>
+      <div class="step-img">🌐 nanobanana.com.br → Entrar / Cadastrar</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">3</div><div class="step-title">Escolha o modelo correto</div></div>
+      <div class="step-desc">No painel de geração, selecione o modelo <strong>Flux Dev</strong> ou <strong>Flux Schnell</strong>. São os melhores para produtos e rótulos com boa fidelidade de cores e texto.</div>
+      <div class="step-img">Modelo recomendado: Flux Dev
+Alternativa rápida: Flux Schnell</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">4</div><div class="step-title">Configure as opções</div></div>
+      <div class="step-desc">Antes de gerar, ajuste as configurações de acordo com o tamanho do rótulo:</div>
+      <div class="step-img">Para rótulo VERTICAL (frasco 500ml/1L):
+  → Proporção: 2:3 | Resolução: 768×1152 px
+
+Para rótulo HORIZONTAL (galão 2L/5L):
+  → Proporção: 3:2 | Resolução: 1152×768 px
+
+Para rótulo QUADRADO:
+  → Proporção: 1:1 | Resolução: 1024×1024 px
+
+Steps: 30–40 | CFG Scale: 7</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">5</div><div class="step-title">Cole o prompt e adicione o Negative Prompt</div></div>
+      <div class="step-desc">No campo <strong>"Prompt"</strong> cole o texto gerado por este app. No campo <strong>"Negative Prompt"</strong> adicione:</div>
+      <div class="step-img">blurry, distorted text, ugly, low quality, deformed, watermark, signature, extra elements, messy background, bad typography</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">6</div><div class="step-title">Gere e compare variações</div></div>
+      <div class="step-desc">Clique em <strong>Gerar</strong>. Crie pelo menos <strong>4 variações</strong> antes de escolher. Cada geração produz um resultado diferente — salve as que mais agradarem.</div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header"><div class="step-num">7</div><div class="step-title">Faça upscale e baixe</div></div>
+      <div class="step-desc">Se disponível, use o botão de <strong>Upscale</strong> para aumentar a resolução. Depois baixe a imagem em PNG e use no Canva ou Word para montar a folha A4.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ico">⚙️</span> Configurações Resumidas</div>
+    <div class="size-row"><span>Modelo</span><span style="color:var(--text);font-weight:600">Flux Dev</span></div>
+    <div class="size-row"><span>Vertical (frasco)</span><span style="color:var(--text);font-weight:600">2:3 — 768×1152 px</span></div>
+    <div class="size-row"><span>Horizontal (galão)</span><span style="color:var(--text);font-weight:600">3:2 — 1152×768 px</span></div>
+    <div class="size-row"><span>Steps</span><span style="color:var(--text);font-weight:600">30 a 40</span></div>
+    <div class="size-row"><span>CFG Scale</span><span style="color:var(--text);font-weight:600">7</span></div>
+    <div class="size-row"><span>Variações sugeridas</span><span style="color:var(--text);font-weight:600">Mínimo 4</span></div>
+  </div>
+
+  <div class="notice notice-green">
+    ✅ <strong>Dica:</strong> Se o texto do nome do produto não aparecer correto na imagem, acesse o <strong>Ideogram.ai</strong> — ele é especialista em renderizar texto legível em imagens e funciona muito bem para rótulos.
+  </div>
+
+</div><!-- /page-nano -->
+
+<div class="footer">Gerador de Rótulos Profissionais · Fórmula Auto Pro</div>
+
+<script>
+// ── state ──
+let corSel = 'verde';
+let estiloSel = 'faixa lateral colorida com nome do produto escrito verticalmente';
+let qtdSel = '1';
+let fundosSel = [];
+
+const DIMS = {
+  '500ml':{ h:'7 × 12 cm', v:'12 × 7 cm', default:'vertical',  larg:7,  alt:12 },
+  '1L':   { h:'10 × 14 cm',v:'14 × 10 cm',default:'vertical',  larg:10, alt:14 },
+  '2L':   { h:'14 × 10 cm',v:'10 × 14 cm',default:'horizontal',larg:14, alt:10 },
+  '5L':   { h:'20 × 14 cm',v:'14 × 20 cm',default:'horizontal',larg:20, alt:14 },
+  '20L':  { h:'28 × 20 cm',v:'20 × 28 cm',default:'horizontal',larg:28, alt:20 },
+};
+
+// ── nav ──
+function goTab(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── single select chips ──
+function selChip(el, groupId){
+  document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const v = el.dataset.v;
+  if(groupId==='cores') corSel=v;
+  else if(groupId==='estilos') estiloSel=v;
+  else if(groupId==='qtd-chips') qtdSel=v;
+}
+
+// ── multi select chips ──
+function togChip(el){
+  const v = el.dataset.v;
+  if(el.classList.contains('on')){
+    el.classList.remove('on');
+    fundosSel = fundosSel.filter(x=>x!==v);
+  } else {
+    el.classList.add('on');
+    fundosSel.push(v);
+  }
+}
+
+// ── auto fill dims ──
+function atualizarDimsAuto(){
+  const vol = document.getElementById('volume').value;
+  const ori = document.getElementById('orientacao').value;
+  const info = document.getElementById('dims-info');
+  const txt = document.getElementById('dims-text');
+  if(!vol){ info.style.display='none'; return; }
+  const d = DIMS[vol];
+  if(!d){ info.style.display='none'; return; }
+
+  // set orientation to recommended if not changed
+  const oriSel = document.getElementById('orientacao');
+  if(d.default) oriSel.value = d.default;
+
+  const isH = oriSel.value === 'horizontal';
+  document.getElementById('largura').value = isH ? d.larg : d.alt;
+  document.getElementById('altura').value  = isH ? d.alt  : d.larg;
+
+  txt.textContent = `Tamanho sugerido para ${vol}: ${isH ? d.h : d.v} (${oriSel.value})`;
+  info.style.display='block';
+}
+
+// ── generate ──
+function gerarPrompt(){
+  const nome   = g('nome') || 'Produto';
+  const tipo   = g('tipo') || 'produto de limpeza';
+  const frag   = g('fragrancia');
+  const slogan = g('slogan');
+  const vol    = g('volume') || '1 Litro';
+  const ori    = g('orientacao') || 'horizontal';
+  const larg   = g('largura');
+  const alt    = g('altura');
+  const qtd    = qtdSel;
+  const fundos = fundosSel.length ? fundosSel.join(', ') : 'bolhas de sabão, água cristalina';
+
+  const nomeFrag  = frag ? `${nome} — ${frag}` : nome;
+  const dimTexto  = (larg && alt) ? `${larg} × ${alt} cm` : 'tamanho padrão para impressão';
+  const oriDesc   = ori === 'vertical' ? 'retrato (vertical)' : 'paisagem (horizontal)';
+  const fragBloco = frag
+    ? `O nome da fragrância "${frag}" deve aparecer em tipografia cursiva elegante, em destaque no centro.`
+    : '';
+  const sloganBloco = slogan
+    ? `Inclua o slogan "${slogan}" em letras menores abaixo do nome.`
+    : '';
+  const qtdBloco = qtd > 1
+    ? `\nFORMATO DE IMPRESSÃO: Gere ${qtd} etiquetas idênticas organizadas em grade para folha A4. Cada etiqueta com dimensões ${dimTexto}.`
+    : `\nFORMATO: Arte única ${dimTexto}, orientação ${oriDesc}, fundo branco externo, pronta para impressão em A4.`;
+
+  const prompt = `Crie um rótulo de embalagem para ${tipo}, estilo ${estiloSel}.
+
+ESTRUTURA DO RÓTULO:
+- Faixa lateral esquerda em ${corSel} com o texto "${tipo.toUpperCase()}" escrito verticalmente de baixo para cima, em letras brancas maiúsculas e negrito.
+- Área principal (centro e direita): fundo claro com elementos visuais de ${fundos}.
+- Nome do produto "${nomeFrag}" em tipografia destacada e impactante no topo.
+${fragBloco}
+${sloganBloco}
+- Volume: ${vol} — indicado no rótulo.
+- Rodapé: texto pequeno "Conserve fora do alcance de crianças e animais domésticos."
+
+ESTILO VISUAL:
+Flat design, clean, colorido e profissional. Estilo gráfico vetorial ou ilustração — não fotografia realista. Tipografia legível. Cores vibrantes em ${corSel} e branco. Bordas levemente arredondadas.
+${qtdBloco}
+
+Arte gráfica de rótulo pronta para impressão. Fundo externo branco. Sem sombras excessivas. Sem marcas d'água.`;
+
+  document.getElementById('prompt-out').value = prompt.trim();
+
+  // size info box
+  const box = document.getElementById('size-info-box');
+  const d = DIMS[document.getElementById('volume').value];
+  if(d){
+    const isH = ori === 'horizontal';
+    box.innerHTML = `<strong>📐 Configuração para esta arte:</strong>
+<div class="size-row"><span>Tamanho do rótulo</span><span>${dimTexto}</span></div>
+<div class="size-row"><span>Orientação</span><span>${oriDesc}</span></div>
+<div class="size-row"><span>Etiquetas por folha A4</span><span>${qtd}</span></div>
+<div class="size-row"><span>No Nano Banana — proporção</span><span>${ori==='vertical'?'2:3':'3:2'}</span></div>
+<div style="margin-top:8px;font-size:11px;color:var(--muted)">💡 Use estas configurações ao gerar no ChatGPT ou Nano Banana.</div>`;
+    box.style.display='block';
+  } else {
+    box.style.display='none';
+  }
+
+  const res = document.getElementById('resultado');
+  res.classList.add('show');
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth', block:'start'}), 120);
+}
+
+function g(id){ return (document.getElementById(id)||{}).value?.trim()||''; }
+
+async function copiar(){
+  const txt = document.getElementById('prompt-out').value;
+  const btn = document.getElementById('btn-copiar');
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){ document.getElementById('prompt-out').select(); document.execCommand('copy'); }
+  btn.textContent = '✅ Copiado!';
+  btn.classList.add('ok');
+  setTimeout(()=>{ btn.textContent='📋 Copiar Prompt'; btn.classList.remove('ok'); }, 2500);
+}
+</script>
+</body>
+</html>
