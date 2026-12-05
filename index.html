@@ -167,7 +167,7 @@ textarea{resize:none;line-height:1.5;min-height:68px}
     </div>
   </div>
 
-  <div style="margin:12px 0"><button class="btn-copy" onclick="salvarRascunho()">Salvar rascunho neste dispositivo</button><button class="btn-copy" style="margin-top:8px" onclick="restaurarRascunho()">Recuperar rascunho</button><div id="draftStatus" role="status" style="font-size:12px;margin-top:8px"></div></div>
+  <details style="margin:12px 0"><summary style="cursor:pointer;margin-bottom:8px">Salvar ou recuperar rascunho (opcional)</summary><button class="btn-copy" onclick="salvarRascunho()">Salvar rascunho neste dispositivo</button><button class="btn-copy" style="margin-top:8px" onclick="restaurarRascunho()">Recuperar rascunho</button><div id="draftStatus" role="status" style="font-size:12px;margin-top:8px"></div></details>
   <!-- Volume e orientação -->
   <div class="card">
     <div class="card-title"><span class="ico">📐</span> Embalagem e Tamanho do Rótulo</div>
@@ -263,16 +263,14 @@ textarea{resize:none;line-height:1.5;min-height:68px}
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title"><span class="ico">🏷️</span> Dados comerciais e técnicos (opcionais)</div>
+  <details class="card"><summary class="card-title" style="cursor:pointer">🏷️ Dados comerciais e técnicos (opcionais)</summary>
     <p style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px">Preencha somente informações reais, verificadas. A arte é um modelo preliminar, não rótulo aprovado para comercialização.</p>
     <div class="row2"><div class="field"><label class="lbl" for="marca">Marca / fabricante</label><input id="marca" maxlength="80" placeholder="Sua marca"></div><div class="field"><label class="lbl" for="contato">Contato / SAC</label><input id="contato" maxlength="100" placeholder="Contato real"></div></div>
     <div class="row2"><div class="field"><label class="lbl" for="docFabricante">CNPJ e endereço</label><textarea id="docFabricante" rows="2" maxlength="200" style="width:100%;font:inherit"></textarea></div><div class="field"><label class="lbl" for="regularizacao">Identificação regulatória aplicável</label><textarea id="regularizacao" rows="2" maxlength="200" placeholder="Somente se válida" style="width:100%;font:inherit"></textarea></div></div>
     <div class="field"><label class="lbl" for="usoLabel">Modo de uso, composição e advertências validados</label><textarea id="usoLabel" rows="4" maxlength="800" placeholder="Não invente informações técnicas" style="width:100%;font:inherit"></textarea></div>
     <p style="font-size:12px;line-height:1.55;color:var(--muted)">Confirme lote, fabricação, validade, advertências, conteúdo líquido, dados do fabricante e demais requisitos da categoria antes de imprimir para venda. <a href="https://www.gov.br/anvisa/pt-br/setorregulado/regularizacao/saneantes" target="_blank" rel="noopener noreferrer">Consultar Anvisa</a>.</p>
-  </div>
-  <div class="card" style="border:2px solid #339975">
-    <div class="card-title">🎨 Criar arte diretamente no aplicativo</div>
+  </details>
+  <details class="card"><summary class="card-title" style="cursor:pointer">🎨 Modelo visual simples (opcional)</summary>
     <p style="font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:12px">Modelo vetorial com seu nome, cor, dimensões e dados. Sem depender de outra IA. Para imagens personalizadas, use também o gerador de prompt abaixo.</p>
     <button class="btn-generate" onclick="gerarArte()">Criar modelo visual</button>
     <div id="arteStatus" role="status" style="font-size:13px;margin-top:10px;line-height:1.5"></div>
@@ -282,7 +280,7 @@ textarea{resize:none;line-height:1.5;min-height:68px}
       <button class="btn-copy" onclick="imprimirArte()" style="margin-top:8px">Imprimir / salvar PDF A4</button>
       <p style="font-size:12px;margin-top:10px;color:var(--muted)">Modelo frontal de estudo, com marca de rascunho. Não substitui a revisão técnica do rótulo completo. Imprima em tamanho real, sem ajuste automático.</p>
     </div>
-  </div>
+  </details>
   <button class="btn-generate" onclick="gerarPrompt()">✨ Gerar Prompt do Rótulo</button>
 
   <!-- RESULTADO -->
